@@ -444,15 +444,9 @@ ul.open li span{font-size:13px;font-weight:700;color:var(--warn);background:rgba
   <defs><linearGradient id="p1" x1="0" x2="1"><stop offset="0" stop-color="#F62144"/><stop offset="1" stop-color="#c3123a"/></linearGradient>
   <linearGradient id="p2" x1="0" x2="1"><stop offset="0" stop-color="#7a3a95"/><stop offset="1" stop-color="#5b2474"/></linearGradient>
   <linearGradient id="p3" x1="0" x2="1"><stop offset="0" stop-color="rgba(205,184,230,.35)"/><stop offset="1" stop-color="rgba(205,184,230,.18)"/></linearGradient></defs>
-  <path d="M380 8 L520 158 L240 158 Z" fill="url(#p1)"/>
-  <path d="M232 170 L528 170 L660 318 L100 318 Z" fill="url(#p2)"/>
-  <path d="M92 330 L668 330 L752 490 L8 490 Z" fill="url(#p3)"/>
-  <text x="380" y="112" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="30" fill="#fff">1 · Prime</text>
-  <text x="380" y="140" text-anchor="middle" font-family="Montserrat" font-weight="600" font-size="16" fill="rgba(255,255,255,.85)">prioridade máxima</text>
-  <text x="380" y="250" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="30" fill="#fff">2 · Strategic</text>
-  <text x="380" y="278" text-anchor="middle" font-family="Montserrat" font-weight="600" font-size="16" fill="rgba(255,255,255,.85)">alta relevância</text>
-  <text x="380" y="414" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="30" fill="#fff">3 · Growth</text>
-  <text x="380" y="442" text-anchor="middle" font-family="Montserrat" font-weight="600" font-size="16" fill="rgba(255,255,255,.85)">expansão de base</text>
+  <g data-open-tier="Prime" style="cursor:pointer"><title>Clique para abrir o Mapa filtrado em Prime</title><path d="M380 8 L520 158 L240 158 Z" fill="url(#p1)"/><text x="380" y="112" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="30" fill="#fff">1 · Prime</text><text x="380" y="140" text-anchor="middle" font-family="Montserrat" font-weight="600" font-size="15" fill="rgba(255,255,255,.9)">prioridade máxima · clique</text></g>
+  <g data-open-tier="Strategic" style="cursor:pointer"><title>Clique para abrir o Mapa filtrado em Strategic</title><path d="M232 170 L528 170 L660 318 L100 318 Z" fill="url(#p2)"/><text x="380" y="250" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="30" fill="#fff">2 · Strategic</text><text x="380" y="278" text-anchor="middle" font-family="Montserrat" font-weight="600" font-size="15" fill="rgba(255,255,255,.9)">alta relevância · clique</text></g>
+  <g data-open-tier="Growth" style="cursor:pointer"><title>Clique para abrir o Mapa filtrado em Growth</title><path d="M92 330 L668 330 L752 490 L8 490 Z" fill="url(#p3)"/><text x="380" y="414" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="30" fill="#fff">3 · Growth</text><text x="380" y="442" text-anchor="middle" font-family="Montserrat" font-weight="600" font-size="15" fill="rgba(255,255,255,.9)">expansão de base · clique</text></g>
  </svg>
  <div class="abs" style="left:780px;top:358px;width:724px;display:flex;flex-direction:column;gap:14px">
   <div class="glass" style="padding:18px 22px;border-color:rgba(246,33,68,.55);background:linear-gradient(160deg,rgba(246,33,68,.16),rgba(255,255,255,.04))">
@@ -1480,8 +1474,12 @@ function renderRadarModal(){
  fl.innerHTML=`
   <div class="rm-frow"><span style="font-size:11.5px;font-weight:800;color:var(--lav);text-transform:uppercase;letter-spacing:.8px;margin-right:4px">Perfil:</span>${RM_TIERS.map(x=>`<button class="chip${rmTier===x?' on':''}" data-rmt="${x}" style="padding:5px 12px;font-size:12.5px">${x}</button>`).join('')}</div>
   <div class="rm-frow"><span style="font-size:11.5px;font-weight:800;color:var(--lav);text-transform:uppercase;letter-spacing:.8px;margin-right:4px">Segmento:</span>${RM_SEGS.map(x=>`<button class="chip${rmSeg===x?' on':''}" data-rms="${x}" style="padding:5px 10px;font-size:11.5px">${x}</button>`).join('')}</div>`;
- fl.querySelectorAll('[data-rmt]').forEach(b=>b.onclick=()=>{rmTier=b.dataset.rmt;renderRadarModal();});
- fl.querySelectorAll('[data-rms]').forEach(b=>b.onclick=()=>{rmSeg=b.dataset.rms;renderRadarModal();});
+ const syncRmUf=()=>{
+  const matches=Object.keys(RM_DATA).filter(u=>(rmTier==='Todos'||RM_DATA[u].tier===rmTier)&&(rmSeg==='Todos os 8'||RM_DATA[u].seg===rmSeg));
+  if(matches.length && !matches.includes(rmUf)) rmUf=matches[0];
+ };
+ fl.querySelectorAll('[data-rmt]').forEach(b=>b.onclick=()=>{rmTier=b.dataset.rmt;syncRmUf();renderRadarModal();});
+ fl.querySelectorAll('[data-rms]').forEach(b=>b.onclick=()=>{rmSeg=b.dataset.rms;syncRmUf();renderRadarModal();});
  if(!rmTiles){
   rmTiles=buildMap($('#rmMap'),54,48);
   Object.keys(rmTiles).forEach(uf=>{rmTiles[uf].onclick=()=>{rmUf=uf;renderRadarModal();};});
@@ -1501,8 +1499,14 @@ function renderRadarModal(){
   }
   if(uf===rmUf) tile.classList.add('sel');
  });
+ const matches=Object.keys(RM_DATA).filter(u=>(rmTier==='Todos'||RM_DATA[u].tier===rmTier)&&(rmSeg==='Todos os 8'||RM_DATA[u].seg===rmSeg));
+ const filterLabel = rmTier==='Todos' ? 'Todos os perfis' : 'Filtro ativo: '+rmTier;
+ const matchBar = matches.length
+  ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)"><span style="font-size:11px;font-weight:800;color:var(--lav);text-transform:uppercase;letter-spacing:.6px">${filterLabel} (${matches.length} UFs):</span>${matches.map(u=>`<button class="chip${u===rmUf?' on':''}" data-rmpick="${u}" style="padding:3px 9px;font-size:11.5px">${u}</button>`).join('')}</div>`
+  : `<div style="padding:8px 10px;border-radius:10px;background:rgba(246,33,68,.12);border:1px solid rgba(246,33,68,.35);font-size:12px;color:#ffb4c1">Nenhuma UF de destaque combina <b>${rmTier}</b> + <b>${rmSeg}</b>. Clique em <b>Todos</b> ou outro segmento acima.</div>`;
  const curD = RM_DATA[rmUf] || {tier:'Growth',seg:'07 Atacado',hq:rmUf,win:'Monitoramento contínuo no Radar',name:`Embarcador Exemplo ${rmUf} (ilustrativo)`,porte:'Médio · Classificado sem descarte na entrada',site:'Verificação automática',dor:'Mapeado no universo nacional; entra na fila quando a janela T2 abrir.'};
  $('#rmDetail').innerHTML=`
+  ${matchBar}
   <div style="display:flex;justify-content:space-between;align-items:center">
    <span class="tag" style="background:${curD.tier==='Prime'?'var(--red)':'rgba(205,184,230,.2)'};color:#fff;border-color:transparent">UF Selecionada: ${rmUf} · ${curD.tier}</span>
    <span class="tag lav">Exemplo ilustrativo · 0 PII</span>
@@ -1521,11 +1525,13 @@ function renderRadarModal(){
   <div style="margin-top:auto;padding:11px 14px;border-radius:12px;background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.35);font-size:12.5px;color:#b4f5d6;line-height:1.4">
    <b>Regra de privacidade:</b> nenhum CNPJ real, nenhum nome de cliente real e nenhum valor em R$ exibido no mapa. Clique em qualquer estado (UF) à esquerda para explorar.
   </div>`;
+ $('#rmDetail').querySelectorAll('[data-rmpick]').forEach(b=>b.onclick=()=>{rmUf=b.dataset.rmpick;renderRadarModal();});
 }
-function openRadar(){const m=$('#radarModal');if(!m)return;m.classList.add('on');m.setAttribute('aria-hidden','false');renderRadarModal();}
+function openRadar(tierArg){const m=$('#radarModal');if(!m)return;if(typeof tierArg==='string'&&RM_TIERS.includes(tierArg)){rmTier=tierArg;rmSeg='Todos os 8';const ms=Object.keys(RM_DATA).filter(u=>rmTier==='Todos'||RM_DATA[u].tier===rmTier);if(ms.length)rmUf=ms[0];}m.classList.add('on');m.setAttribute('aria-hidden','false');renderRadarModal();}
 function closeRadar(){const m=$('#radarModal');if(!m)return;m.classList.remove('on');m.setAttribute('aria-hidden','true');}
-if($('#openRadarS4'))$('#openRadarS4').onclick=openRadar;
-if($('#openRadarS5'))$('#openRadarS5').onclick=openRadar;
+if($('#openRadarS4'))$('#openRadarS4').onclick=()=>openRadar();
+if($('#openRadarS5'))$('#openRadarS5').onclick=()=>openRadar();
+$$('#s8 [data-open-tier]').forEach(el=>{el.style.cursor='pointer';el.onclick=()=>openRadar(el.dataset.openTier);});
 if($('#rmClose'))$('#rmClose').onclick=closeRadar;
 if($('#rmGoSlide4'))$('#rmGoSlide4').onclick=()=>{closeRadar();go(3);};
 if($('#rmOpenExt'))$('#rmOpenExt').onclick=()=>{const u=($('#rmUrl').value||'').trim();if(u&&/^https?:\/\//i.test(u))window.open(u,'_blank','noopener');};
