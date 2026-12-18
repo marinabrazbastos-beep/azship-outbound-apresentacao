@@ -853,7 +853,7 @@ slides.forEach((s,i)=>{const pg=document.createElement('div');pg.className='pg';
  const lg=document.createElement('img');lg.className='logo';lg.src=LOGO;lg.alt='AZ Ship';s.appendChild(lg);});
 function go(i){cur=Math.max(0,Math.min(slides.length-1,i));if(typeof playT!=='undefined'&&playT&&slides[cur]&&slides[cur].id!=='s5'){clearInterval(playT);playT=null;const p5=$('#play5');if(p5)p5.textContent='▶ Animar';}slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
  $('#count').textContent=(cur+1)+' / '+slides.length;$('#bar').style.width=((cur+1)/slides.length*100)+'%';
- history.replaceState(null,'','#'+(cur+1));$$('#grid .gi').forEach((g,k)=>g.classList.toggle('cur',k===cur));}
+ try{history.replaceState(null,'','#'+(cur+1));}catch(e){}$$('#grid .gi').forEach((g,k)=>g.classList.toggle('cur',k===cur));}
 // grid
 const gl=$('#grid .gl');slides.forEach((s,i)=>{const b=document.createElement('button');b.className='gi';b.innerHTML=`<b>${String(i+1).padStart(2,'0')}</b><span>${s.dataset.title}</span>`;b.onclick=()=>{go(i);toggleGrid(false)};gl.appendChild(b);});
 function toggleGrid(v){$('#grid').classList.toggle('on',v===undefined?!$('#grid').classList.contains('on'):v);}
